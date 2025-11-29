@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA - Sistem Informasi Bahan Ajar UT</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#64748b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        [v-cloak] {
+            display: none;
+        }
+
+        /* Custom scrollbar for table if needed */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+    <div id="app" v-cloak class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-sm sticky top-0 z-40 backdrop-blur-md bg-opacity-90 border-b border-slate-200">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-600 text-white p-2 rounded-lg shadow-lg shadow-blue-500/30">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900 tracking-tight">SITTA</h1>
+                        <p class="text-xs text-slate-500 font-medium">Sistem Bahan Ajar UT</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex space-x-1 bg-slate-100 p-1 rounded-xl">
+                    <button @click="currentTab = 'stok'"
+                        :class="['px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200', currentTab === 'stok' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50']">
+                        <i class="fa-solid fa-boxes-stacked mr-2"></i>Stok
+                    </button>
+                    <button @click="currentTab = 'tracking'"
+                        :class="['px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200', currentTab === 'tracking' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50']">
+                        <i class="fa-solid fa-truck-fast mr-2"></i>Tracking DO
+                    </button>
+                    <button @click="currentTab = 'order'"
+                        :class="['px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200', currentTab === 'order' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50']">
+                        <i class="fa-solid fa-cart-plus mr-2"></i>Pemesanan
+                    </button>
+                </nav>
+
+                <!-- Mobile Menu Button (Simplified) -->
+                <button class="md:hidden text-slate-500 hover:text-slate-700">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mobile Nav (Simple implementation) -->
+        <div class="md:hidden bg-white border-b border-slate-200 p-4 flex justify-around">
+            <button @click="currentTab = 'stok'" :class="currentTab === 'stok' ? 'text-blue-600' : 'text-slate-500'"><i
+                    class="fa-solid fa-boxes-stacked"></i></button>
+            <button @click="currentTab = 'tracking'"
+                :class="currentTab === 'tracking' ? 'text-blue-600' : 'text-slate-500'"><i
+                    class="fa-solid fa-truck-fast"></i></button>
+            <button @click="currentTab = 'order'"
+                :class="currentTab === 'order' ? 'text-blue-600' : 'text-slate-500'"><i
+                    class="fa-solid fa-cart-plus"></i></button>
+        </div>
+
+        <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Tab Content with Transition -->
+            <transition enter-active-class="transition ease-out duration-200" enter-from-class="opacity-0 translate-y-2"
+                enter-to-class="opacity-100 translate-y-0" leave-active-class="transition ease-in duration-150"
+                leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-2" mode="out-in">
+                <div :key="currentTab">
+                    <section v-if="currentTab === 'stok'">
+                        <ba-stock-table :items="stockData" :upbjj-list="upbjjList" :kategori-list="kategoriList"
+                            @update-stock="handleUpdateStock" @delete-stock="handleDeleteStock"
+                            @add-stock="handleAddStock">
+                        </ba-stock-table>
+                    </section>
+
+                    <section v-if="currentTab === 'tracking'">
+                        <do-tracking :tracking-data="trackingData" @add-tracking-status="handleAddTrackingStatus">
+                        </do-tracking>
+                    </section>
+
+                    <section v-if="currentTab === 'order'">
+                        <order-form :paket-list="paketList" :pengiriman-list="pengirimanList" :upbjj-list="upbjjList"
+                            @create-order="handleCreateOrder">
+                        </order-form>
+                    </section>
+                </div>
+            </transition>
+        </main>
+
+        <app-modal ref="modal"></app-modal>
+
+        <footer class="bg-white border-t border-slate-200 mt-auto">
+            <div class="container mx-auto px-4 py-6 text-center text-slate-500 text-sm">
+                <p>&copy; 2025 Universitas Terbuka - SITTA v3.0</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <!-- Services -->
+    <script src="js/services/api.js"></script>
+
+    <!-- Components -->
+    <script src="js/components/status-badge.js"></script>
+    <script src="js/components/app-modal.js"></script>
+    <script src="js/components/stock-table.js"></script>
+    <script src="js/components/do-tracking.js"></script>
+    <script src="js/components/order-form.js"></script>
+
+    <!-- Main App -->
+    <script src="js/app.js"></script>
+</body>
+
+</html>
